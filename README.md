@@ -42,8 +42,9 @@ Ubuntu, one RTX 4070 Laptop GPU (8 GB), Python 3.12, PyTorch 2.10+, LeRobot 0.7.
 - **Over-fitting on 2,000 episodes**: in the 40k runs the training loss falls to 0.025 while the held-out loss rises from 0.48 to 1.16.
 - **Data was the bottleneck - more generated episodes lift the plateau** (40k steps, n8; success / follow / final held-out loss): 2,000 episodes 0.23 / 0.24 / 1.16 (2 seeds); 10,000 episodes 0.59 / 0.54 / 0.25 (2 seeds); 50,000 episodes 0.65 / 0.65 / 0.17 (3 seeds). With 10,000+ episodes the held-out loss keeps falling instead of rising.
 - **Image augmentation helps only when data is scarce** (20k steps, follow): 2,000 episodes 0.21 -> 0.29 with augmentation; 10,000 episodes 0.39 -> 0.36.
-- **80k steps (n8; success / follow)**: 2,000 episodes 0.25 / 0.21 (2 seeds); 50,000 episodes 0.88 / 0.88 (2 seeds); 200,000 episodes 0.94 / 0.94 (1 seeds). A longer budget does not rescue 2,000 episodes (held-out loss rises to 1.47); success saturates between 50,000 and 200,000 episodes.
-- **Robot pretraining speeds up convergence but does not change the end point** (50,000 episodes, 80k steps, n8): `smolvla_base` 0.88 / 0.88 (2 seeds) vs SmolVLM2 weights only 0.91 / 0.91 (2 seeds); with a 40k budget the VLM-only init reached only 0.52 / 0.53.
+- **80k steps (n8; success / follow)**: 2,000 episodes 0.25 / 0.21 (2 seeds); 10,000 episodes 0.71 / 0.69 (3 seeds); 50,000 episodes 0.89 / 0.88 (3 seeds); 200,000 episodes 0.94 / 0.93 (2 seeds). A longer budget does not rescue 2,000 episodes (held-out loss rises to 1.47); success saturates between 50,000 and 200,000 episodes.
+- **Robot pretraining speeds up convergence but does not change the end point** (50,000 episodes, 80k steps, n8): `smolvla_base` 0.89 / 0.88 (3 seeds) vs SmolVLM2 weights only 0.90 / 0.92 (3 seeds); with a 40k budget the VLM-only init reached only 0.52 / 0.53.
+- **Same comparison with less data** (80k steps, n8 success): 10,000 episodes: `smolvla_base` 0.71 (3 seeds) vs VLM-only 0.82 (3 seeds, range 0.78-0.84); 2,000 episodes: `smolvla_base` 0.25 (2 seeds) vs VLM-only 0.19 (2 seeds, range 0.18-0.20). With 2,000 episodes both initialisations stay near chance; with 10,000 the seed spread of the VLM-only initialisation is larger than the gap between the two, so no advantage of robot pretraining is shown.
 - **More data does not help a language-free policy**: ACT on 10,000 episodes follows 0.10.
 
 ### SoC-Reach language grounding (200 scenes, last checkpoint)
@@ -52,12 +53,15 @@ Ubuntu, one RTX 4070 Laptop GPU (8 GB), Python 3.12, PyTorch 2.10+, LeRobot 0.7.
 | --- | --- | --- | --- | --- | --- | --- |
 | `socreach10k_smolvla_base_fp32` | n_action_steps=8 | 2 | 0.400 (0.080) | 0.390 (0.030) | 0.107 (0.005) | 0.397 (18000) |
 | `socreach10k_smolvla_base_fp32_40k` | n_action_steps=8 | 2 | 0.587 (0.025) | 0.542 (0.025) | 0.083 (0.005) | 0.562 (36000) |
+| `socreach10k_smolvla_base_fp32_80k` | n_action_steps=8 | 3 | 0.707 (0.035) | 0.693 (0.035) | 0.083 (0.030) | 0.700 (69333) |
 | `socreach10k_smolvla_base_fp32_aug` | n_action_steps=8 | 2 | 0.335 (0.010) | 0.358 (0.075) | 0.100 (0.010) | 0.390 (19000) |
-| `socreach200k_smolvla_base_fp32_80k` | n_action_steps=8 | 1 | 0.945 | 0.935 | 0.040 | 0.940 (64000) |
+| `socreach10k_smolvla_vlm_fp32_80k` | n_action_steps=8 | 3 | 0.823 (0.065) | 0.792 (0.105) | 0.082 (0.050) | 0.802 (77333) |
+| `socreach200k_smolvla_base_fp32_80k` | n_action_steps=8 | 2 | 0.942 (0.005) | 0.930 (0.010) | 0.040 (0.000) | 0.932 (72000) |
+| `socreach500_smolvla_base_fp32_80k` | n_action_steps=8 | 2 | 0.105 (0.020) | 0.150 (0.020) | 0.092 (0.025) | 0.172 (64000) |
 | `socreach50k_smolvla_base_fp32_40k` | n_action_steps=8 | 3 | 0.653 (0.020) | 0.645 (0.025) | 0.097 (0.040) | 0.645 (40000) |
-| `socreach50k_smolvla_base_fp32_80k` | n_action_steps=8 | 2 | 0.883 (0.075) | 0.883 (0.105) | 0.045 (0.010) | 0.895 (76000) |
+| `socreach50k_smolvla_base_fp32_80k` | n_action_steps=8 | 3 | 0.885 (0.075) | 0.875 (0.105) | 0.052 (0.025) | 0.883 (66667) |
 | `socreach50k_smolvla_vlm_fp32_40k` | n_action_steps=8 | 2 | 0.522 (0.145) | 0.530 (0.110) | 0.113 (0.035) | 0.530 (40000) |
-| `socreach50k_smolvla_vlm_fp32_80k` | n_action_steps=8 | 2 | 0.905 (0.040) | 0.913 (0.045) | 0.050 (0.010) | 0.923 (72000) |
+| `socreach50k_smolvla_vlm_fp32_80k` | n_action_steps=8 | 3 | 0.905 (0.040) | 0.920 (0.045) | 0.047 (0.015) | 0.927 (74667) |
 | `socreach_smolvla_base_fp32` | checkpoint value | 2 | 0.165 (0.050) | 0.147 (0.005) | 0.138 (0.005) | 0.175 (10000) |
 | `socreach_smolvla_base_fp32` | n_action_steps=8 | 2 | 0.258 (0.025) | 0.215 (0.000) | 0.188 (0.035) | 0.253 (14000) |
 | `socreach_smolvla_base_fp32_40k` | checkpoint value | 2 | 0.185 (0.030) | 0.162 (0.025) | 0.125 (0.020) | 0.172 (38000) |
@@ -65,6 +69,7 @@ Ubuntu, one RTX 4070 Laptop GPU (8 GB), Python 3.12, PyTorch 2.10+, LeRobot 0.7.
 | `socreach_smolvla_base_fp32_80k` | n_action_steps=8 | 2 | 0.247 (0.015) | 0.215 (0.000) | 0.145 (0.030) | 0.255 (32000) |
 | `socreach_smolvla_base_fp32_aug` | n_action_steps=8 | 2 | 0.305 (0.050) | 0.285 (0.020) | 0.167 (0.045) | 0.310 (17000) |
 | `socreach_smolvla_base_fp32_c10` | checkpoint value | 2 | 0.220 (0.020) | 0.205 (0.010) | 0.128 (0.005) | 0.253 (13000) |
+| `socreach_smolvla_vlm_fp32_80k` | n_action_steps=8 | 2 | 0.190 (0.010) | 0.182 (0.045) | 0.090 (0.000) | 0.210 (48000) |
 
 ### Tensor test
 
